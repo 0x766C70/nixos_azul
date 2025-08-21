@@ -7,6 +7,7 @@
   age.secrets.mail = {                                                                                                                                       
     file = ../secrets/mail.age;
   };                                   
+  age.identityPaths = [ "/root/.ssh/id_ed25519" ];
 
   programs.msmtp = {
     enable = true;
