@@ -18,15 +18,36 @@
   networking = {
     hostName = "azul"; 
     networkmanager.enable = true;
-    defaultGateway = "192.168.1.1";
-    nameservers = [ "80.67.169.12"];
+    #nameservers = [ "185.233.100.100" "185.233.100.101"];
+    firewall.enable = false;
+    firewall.checkReversePath = "loose";
+
     interfaces = {
       eno1.ipv4.addresses = [{
         address = "192.168.1.163";
         prefixLength = 24;
       }];
     };
+    defaultGateway = {
+      address = "192.168.1.1.";
+      interface = "eno1";
+    };
   };
+   networking.nat = {
+     enable = true;
+     internalInterfaces = [ "incusbr1" ];
+     externalInterface = "tun0";
+     forwardPorts = [
+       {
+         sourcePort = 8022; #home-assistance
+         proto = "tcp";
+         destination = "192.168.101.51:22";
+       }
+     ];
+  }; 
+  
+  virtualisation.incus.enable = true;
+  networking.nftables.enable = true; 
 
   time.timeZone = "Europe/Paris";
 
@@ -55,9 +76,9 @@
   users.users.vlp = {
     isNormalUser = true;
     description = "vlp";
-    extraGroups = [ "networkmanager" "wheel" ];
+    extraGroups = [ "networkmanager" "wheel" "incus-admin" "libvirtd"];
     packages = with pkgs; [];
-    openssh.authorizedKeys.keys = [ "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMlXpy4JAK6MQ6JOz/nGRblIYU6CO1PapIgL0SsFRk1C cardno:11_514_955" "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKZkKbJKyVDNdbwNiVC9mb87ACxWJrm5ZxLjysdiLVEo vlp@vlaptop" "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAID8tl4ACfbuY+gY33fBKAu/V9UbXZVXIYSdHDNRLOjQv (none)" "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBPQ5fvwLItahdBiHWbQOm7J97PzlZ5QweNk3/m0Weu+ root@maison" ];
+    openssh.authorizedKeys.keys = [ "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMlXpy4JAK6MQ6JOz/nGRblIYU6CO1PapIgL0SsFRk1C cardno:11_514_955" "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPLkYoFiIkOdrM5xyeBPXTm7rctXY6OIfj72HV0M9B3v vlp@laptop" "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM3c7kTk1xKn4Lael3hUhPddUOeCc7e4iYBA6k32BHvQ vlp@gateway-azul" "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKZkKbJKyVDNdbwNiVC9mb87ACxWJrm5ZxLjysdiLVEo vlp@vlaptop" "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAID8tl4ACfbuY+gY33fBKAu/V9UbXZVXIYSdHDNRLOjQv (none)" "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBPQ5fvwLItahdBiHWbQOm7J97PzlZ5QweNk3/m0Weu+ root@maison" ];
   };
 
   nixpkgs.config.allowUnfree = true;
@@ -74,27 +95,31 @@
     openssh
     openvpn
     gnupg
+    jq
+    incus
+    bind
+    caddy
+    qemu_kvm         # QEMU with KVM support
+    virt-manager     # GUI for VM management
+    libvirt          # libvirt client tools
+    bridge-utils     # Network bridge utilities
+    btop
+    lynx
+    autossh
+    lsof
   ];
-
-  services.openvpn.servers = {
-    officeVPN  = {
-      autoStart = true;
-      config = '' config /root/fdn.conf ''; 
-      updateResolvConf = true;
-    };
-  };
 
     systemd.timers."my_ip" = {
     wantedBy = [ "timers.target" ];
       timerConfig = {
-        OnCalendar="*-*-* 2:00:00";
+        OnCalendar="*-*-* 3:30:00";
         Unit = "my_ip.service";
       };
   };
 
   systemd.services."my_ip" = {
     script = ''
-      ${pkgs.curl}/bin/curl https://api.ipify.org\?format\=json 2> /dev/null | ${pkgs.jq}/bin/jq -r '"Subject: azul ip\nmaison ip:\(.ip)"' | ${pkgs.msmtp}/bin/msmtp thomas@criscione.fr
+      ${pkgs.curl}/bin/curl https://api.ipify.org\?format\=json 2> /dev/null | ${pkgs.jq}/bin/jq -r '"Subject: azul ip\nazul ip:\(.ip)"' | ${pkgs.msmtp}/bin/msmtp thomas@criscione.fr
     '';
     serviceConfig = {
       Type = "oneshot";
@@ -102,7 +127,27 @@
     };
   };
 
-  services.openssh.enable = true;
+  services.caddy = {
+  	enable = true;
+  	virtualHosts."ha.vlp.fdn.fr".extraConfig = ''
+    		reverse_proxy 172.30.32.1:8123
+  	'';
+  };
+
+  services.openssh = {
+    enable = true;
+    ports = [ 1337 ];
+    settings = {
+      PasswordAuthentication = false;
+    };
+  };  
+
+
+  services.tailscale = {
+    enable = true;
+    useRoutingFeatures = "client";
+  };
+
 
   system.stateVersion = "25.05"; # Did you read the comment?
 
