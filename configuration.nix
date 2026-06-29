@@ -11,6 +11,7 @@
       ./hardware-configuration.nix
       ./services/msmtp.nix
       ./services/ha.nix
+      ./system/caddy.nix
       ./system/firewall.nix
     ];
 
@@ -122,13 +123,6 @@
       Type = "oneshot";
       User = "root";
     };
-  };
-
-  services.caddy = {
-    enable = true;
-    virtualHosts."ha.vlp.fdn.fr".extraConfig = ''
-        		reverse_proxy 172.30.32.1:8123
-      	'';
   };
 
   services.openssh = {
