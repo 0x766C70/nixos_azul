@@ -12,8 +12,10 @@
   programs.msmtp = {
     enable = true;
     accounts.default = {
-      auth = "on";
-      tls = "on";
+      auth = true;
+      tls = true;
+      tls_starttls = true;
+      port = 587;
       host = "mail.infomaniak.com";
       from = "monitoring@766c70.com";
       user = "monitoring@766c70.com";

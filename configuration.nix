@@ -19,8 +19,8 @@
   networking = {
     hostName = "azul"; 
     networkmanager.enable = true;
-    #nameservers = [ "185.233.100.100" "185.233.100.101"];
-
+    nameservers = [ "1.1.1.1" ];
+    
     interfaces = {
       eno1.ipv4.addresses = [{
         address = "192.168.1.163";
@@ -36,7 +36,6 @@
      enable = true;
      internalInterfaces = [ "incusbr1" ];
      externalInterface = "tun0";
-     nameservers = [ "1.1.1.1" ];
   }; 
   
   virtualisation.incus.enable = true;
