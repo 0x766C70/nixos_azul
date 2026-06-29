@@ -8,7 +8,6 @@
     file = ../secrets/mail.age;
     owner = "vlp";
   };                                   
-  #age.identityPaths = [ "/root/.ssh/id_ed25519" ];
 
   programs.msmtp = {
     enable = true;

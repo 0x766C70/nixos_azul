@@ -9,6 +9,7 @@
     [ # Include the results of the hardware scan.
       ./hardware-configuration.nix
       ./services/msmtp.nix
+      ./system/firewall.nix
     ];
 
   # Bootloader.
@@ -19,8 +20,6 @@
     hostName = "azul"; 
     networkmanager.enable = true;
     #nameservers = [ "185.233.100.100" "185.233.100.101"];
-    firewall.enable = false;
-    firewall.checkReversePath = "loose";
 
     interfaces = {
       eno1.ipv4.addresses = [{
@@ -37,13 +36,7 @@
      enable = true;
      internalInterfaces = [ "incusbr1" ];
      externalInterface = "tun0";
-     forwardPorts = [
-       {
-         sourcePort = 8022; #home-assistance
-         proto = "tcp";
-         destination = "192.168.101.51:22";
-       }
-     ];
+     nameservers = [ "1.1.1.1" ];
   }; 
   
   virtualisation.incus.enable = true;
@@ -80,6 +73,8 @@
     packages = with pkgs; [];
     openssh.authorizedKeys.keys = [ "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMlXpy4JAK6MQ6JOz/nGRblIYU6CO1PapIgL0SsFRk1C cardno:11_514_955" "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPLkYoFiIkOdrM5xyeBPXTm7rctXY6OIfj72HV0M9B3v vlp@laptop" "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMeZmfJWJaN1lgBWOvD2l/pOQLpNvTflIotJnGeyND+d vlp@maison" "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM3c7kTk1xKn4Lael3hUhPddUOeCc7e4iYBA6k32BHvQ vlp@gateway-azul" "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKZkKbJKyVDNdbwNiVC9mb87ACxWJrm5ZxLjysdiLVEo vlp@vlaptop" "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAID8tl4ACfbuY+gY33fBKAu/V9UbXZVXIYSdHDNRLOjQv (none)" "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBPQ5fvwLItahdBiHWbQOm7J97PzlZ5QweNk3/m0Weu+ root@maison" ];
   };
+
+  age.identityPaths = [ "/root/.ssh/id_ed25519" ];
 
   nixpkgs.config.allowUnfree = true;
  
