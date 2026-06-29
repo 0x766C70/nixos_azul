@@ -25,8 +25,8 @@
       # https://www.home-assistant.io/integrations/http/
       http = {
         use_x_forwarded_for = true;
-        # Trust only the Caddy reverse proxy address
-        trusted_proxies = [ "127.0.0.1" "::1" ];
+        # Trust the Caddy reverse proxy — host loopback and incus bridge IP
+        trusted_proxies = [ "127.0.0.1" "::1" "172.30.32.1" ];
       };
     };
   };
