@@ -2,13 +2,14 @@
 let
   # Ports exposed on all interfaces
   publicTCPPorts = [
-    1337  # SSH
+    1337 # SSH
   ];
 
   # Ports accessible only via Tailscale (tailscale0)
   tailscaleTCPPorts = [
   ];
-in {
+in
+{
   networking.nftables.enable = true;
   networking.firewall = {
     enable = true;

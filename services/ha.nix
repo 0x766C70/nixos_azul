@@ -1,23 +1,25 @@
-{
-  config,
-  pkgs,
-  ...
+{ config
+, pkgs
+, ...
 }:
 {
-  age.secrets.mail = {                                                                                                                                       
-    file = ../secrets/mail.age;
-  };                                   
-  age.identityPaths = [ "/root/.ssh/id_ed25519" ];
-
-  programs.msmtp = {
+  services.home-assistant = {
     enable = true;
-    accounts.default = {
-      host = "smtp.fdn.fr";
-      from = "azul@vlp.fdn.fr";
-      user = "azul@vlp.fdn.fr";
-      passwordeval = "$(cat ${config.age.secrets.mail.path})";
+    extraComponents = [
+      # Components required to complete the onboarding
+      "analytics"
+      "google_translate"
+      "met"
+      "radio_browser"
+      "shopping_list"
+      # Recommended for fast zlib compression
+      # https://www.home-assistant.io/integrations/isal
+      "isal"
+    ];
+    config = {
+      # Includes dependencies for a basic setup
+      # https://www.home-assistant.io/integrations/default_config/
+      default_config = { };
     };
   };
 }
-
-

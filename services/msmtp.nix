@@ -1,13 +1,12 @@
-{
-  config,
-  pkgs,
-  ...
+{ config
+, pkgs
+, ...
 }:
 {
-  age.secrets.mail = {                                                                                                                                       
+  age.secrets.mail = {
     file = ../secrets/mail.age;
     owner = "vlp";
-  };                                   
+  };
 
   programs.msmtp = {
     enable = true;

@@ -4,6 +4,6 @@ let
 in
 {
   "mail.age".publicKeys = [ user1 user2 ];
-  
+
 }
 

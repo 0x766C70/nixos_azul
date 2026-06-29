@@ -6,9 +6,11 @@
 
 {
   imports =
-    [ # Include the results of the hardware scan.
+    [
+      # Include the results of the hardware scan.
       ./hardware-configuration.nix
       ./services/msmtp.nix
+      ./services/ha.nix
       ./system/firewall.nix
     ];
 
@@ -17,10 +19,10 @@
   boot.loader.efi.canTouchEfiVariables = true;
 
   networking = {
-    hostName = "azul"; 
+    hostName = "azul";
     networkmanager.enable = true;
     nameservers = [ "1.1.1.1" ];
-    
+
     interfaces = {
       eno1.ipv4.addresses = [{
         address = "192.168.1.163";
@@ -32,14 +34,14 @@
       interface = "eno1";
     };
   };
-   networking.nat = {
-     enable = true;
-     internalInterfaces = [ "incusbr1" ];
-     externalInterface = "tun0";
-  }; 
-  
+  networking.nat = {
+    enable = true;
+    internalInterfaces = [ "incusbr1" ];
+    externalInterface = "tun0";
+  };
+
   virtualisation.incus.enable = true;
-  networking.nftables.enable = true; 
+  networking.nftables.enable = true;
 
   time.timeZone = "Europe/Paris";
 
@@ -68,15 +70,15 @@
   users.users.vlp = {
     isNormalUser = true;
     description = "vlp";
-    extraGroups = [ "networkmanager" "wheel" "incus-admin" "libvirtd"];
-    packages = with pkgs; [];
+    extraGroups = [ "networkmanager" "wheel" "incus-admin" "libvirtd" ];
+    packages = with pkgs; [ ];
     openssh.authorizedKeys.keys = [ "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMlXpy4JAK6MQ6JOz/nGRblIYU6CO1PapIgL0SsFRk1C cardno:11_514_955" "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPLkYoFiIkOdrM5xyeBPXTm7rctXY6OIfj72HV0M9B3v vlp@laptop" "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMeZmfJWJaN1lgBWOvD2l/pOQLpNvTflIotJnGeyND+d vlp@maison" "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM3c7kTk1xKn4Lael3hUhPddUOeCc7e4iYBA6k32BHvQ vlp@gateway-azul" "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKZkKbJKyVDNdbwNiVC9mb87ACxWJrm5ZxLjysdiLVEo vlp@vlaptop" "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAID8tl4ACfbuY+gY33fBKAu/V9UbXZVXIYSdHDNRLOjQv (none)" "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBPQ5fvwLItahdBiHWbQOm7J97PzlZ5QweNk3/m0Weu+ root@maison" ];
   };
 
   age.identityPaths = [ "/root/.ssh/id_ed25519" ];
 
   nixpkgs.config.allowUnfree = true;
- 
+
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
   environment.systemPackages = with pkgs; [
@@ -93,10 +95,10 @@
     incus
     bind
     caddy
-    qemu_kvm         # QEMU with KVM support
-    virt-manager     # GUI for VM management
-    libvirt          # libvirt client tools
-    bridge-utils     # Network bridge utilities
+    qemu_kvm # QEMU with KVM support
+    virt-manager # GUI for VM management
+    libvirt # libvirt client tools
+    bridge-utils # Network bridge utilities
     btop
     lynx
     autossh
@@ -104,12 +106,12 @@
     home-assistant
   ];
 
-    systemd.timers."my_ip" = {
+  systemd.timers."my_ip" = {
     wantedBy = [ "timers.target" ];
-      timerConfig = {
-        OnCalendar="*-*-* 3:30:00";
-        Unit = "my_ip.service";
-      };
+    timerConfig = {
+      OnCalendar = "*-*-* 3:30:00";
+      Unit = "my_ip.service";
+    };
   };
 
   systemd.services."my_ip" = {
@@ -123,10 +125,10 @@
   };
 
   services.caddy = {
-  	enable = true;
-  	virtualHosts."ha.vlp.fdn.fr".extraConfig = ''
-    		reverse_proxy 172.30.32.1:8123
-  	'';
+    enable = true;
+    virtualHosts."ha.vlp.fdn.fr".extraConfig = ''
+        		reverse_proxy 172.30.32.1:8123
+      	'';
   };
 
   services.openssh = {
@@ -135,7 +137,7 @@
     settings = {
       PasswordAuthentication = false;
     };
-  };  
+  };
 
 
   services.tailscale = {

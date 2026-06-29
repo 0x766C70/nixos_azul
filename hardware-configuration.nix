@@ -5,7 +5,8 @@
 
 {
   imports =
-    [ (modulesPath + "/installer/scan/not-detected.nix")
+    [
+      (modulesPath + "/installer/scan/not-detected.nix")
     ];
 
   boot.initrd.availableKernelModules = [ "xhci_pci" "ahci" "usb_storage" "usbhid" "sd_mod" ];
@@ -14,12 +15,14 @@
   boot.extraModulePackages = [ ];
 
   fileSystems."/" =
-    { device = "/dev/disk/by-uuid/49786954-d91c-4334-ba1a-915d9adc3063";
+    {
+      device = "/dev/disk/by-uuid/49786954-d91c-4334-ba1a-915d9adc3063";
       fsType = "ext4";
     };
 
   fileSystems."/boot" =
-    { device = "/dev/disk/by-uuid/8966-2DA4";
+    {
+      device = "/dev/disk/by-uuid/8966-2DA4";
       fsType = "vfat";
       options = [ "fmask=0077" "dmask=0077" ];
     };
