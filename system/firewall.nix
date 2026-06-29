@@ -3,7 +3,8 @@ let
   # Ports exposed on all interfaces
   publicTCPPorts = [
     1337 # SSH
-    8123 # HA
+    80   # HTTP  (Caddy — redirects to HTTPS)
+    443  # HTTPS (Caddy)
   ];
 
   # Ports accessible only via Tailscale (tailscale0)
