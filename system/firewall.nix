@@ -3,6 +3,7 @@ let
   # Ports exposed on all interfaces
   publicTCPPorts = [
     1337 # SSH
+    8123 # HA
   ];
 
   # Ports accessible only via Tailscale (tailscale0)
