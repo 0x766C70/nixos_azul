@@ -6,16 +6,19 @@
 {
   age.secrets.mail = {                                                                                                                                       
     file = ../secrets/mail.age;
+    owner = "vlp";
   };                                   
-  age.identityPaths = [ "/root/.ssh/id_ed25519" ];
+  #age.identityPaths = [ "/root/.ssh/id_ed25519" ];
 
   programs.msmtp = {
     enable = true;
     accounts.default = {
-      host = "smtp.fdn.fr";
-      from = "azul@vlp.fdn.fr";
-      user = "azul@vlp.fdn.fr";
-      passwordeval = "$(cat ${config.age.secrets.mail.path})";
+      auth = "on";
+      tls = "on";
+      host = "mail.infomaniak.com";
+      from = "monitoring@766c70.com";
+      user = "monitoring@766c70.com";
+      passwordeval = "cat ${config.age.secrets.mail.path}";
     };
   };
 }
