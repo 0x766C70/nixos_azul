@@ -96,14 +96,13 @@
     incus
     bind
     caddy
-    qemu_kvm # QEMU with KVM support
-    virt-manager # GUI for VM management
-    libvirt # libvirt client tools
-    bridge-utils # Network bridge utilities
+    ncdu
     btop
     lynx
     autossh
     lsof
+    pciutils
+    usbutils
     home-assistant
   ];
 
@@ -131,6 +130,11 @@
     settings = {
       PasswordAuthentication = false;
     };
+  };
+
+  hardware.bluetooth = {
+    enable = true;
+    powerOnBoot = false;
   };
 
 
