@@ -25,7 +25,12 @@
       # https://www.home-assistant.io/integrations/http/
       http = {
         use_x_forwarded_for = true;
-        trusted_proxies = [ "127.0.0.1" "::1" "100.64.0.13" "79.117.132.127" "azul.vlpnet.hs.766c70" ];
+        trusted_proxies = [
+          "127.0.0.1"       # localhost (Caddy reverse proxy)
+          "::1"             # localhost IPv6
+          "100.64.0.0/10"  # Tailscale CGNAT range
+          "79.117.132.127"  # external proxy
+        ];
       };
     };
   };

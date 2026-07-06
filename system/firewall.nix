@@ -5,11 +5,11 @@ let
     1337 # SSH
     80   # HTTP  (Caddy — redirects to HTTPS)
     443  # HTTPS (Caddy)
-    8123 # HA
   ];
 
   # Ports accessible only via Tailscale (tailscale0)
   tailscaleTCPPorts = [
+    8123 # HA — direct access via Tailscale (Caddy still reaches it via localhost)
   ];
 in
 {
