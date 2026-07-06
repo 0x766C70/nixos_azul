@@ -23,10 +23,10 @@
 
       # Required when running behind a reverse proxy (Caddy)
       # https://www.home-assistant.io/integrations/http/
-      #http = {
+      http = {
         use_x_forwarded_for = true;
-        # Trust the Caddy reverse proxy
-        trusted_proxies = [ "127.0.0.1" "::1" "100.64.0.13" "79.117.132.127" ];
+        trusted_proxies = [ "127.0.0.1" "::1" "100.64.0.13" "79.117.132.127" "azul.vlpnet.hs.766c70" ];
       };
+    };
   };
 }
