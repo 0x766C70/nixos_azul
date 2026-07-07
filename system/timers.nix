@@ -15,13 +15,18 @@ let
 
   # Shell script that does the actual comparison + notification
   ipMonitorScript = pkgs.writeShellScript "ip-monitor" ''
-    set -euo pipefail
+    set -uo pipefail
+
+    HOST="${config.networking.hostName}"
 
     # Resolve the ntfy URL stored in the agenix secret
     NTFY_URL="$(cat ${config.age.secrets.ntfy.path})"
 
-    # Fetch the current public IPv4 address
-    CURRENT_IP="$(${pkgs.curl}/bin/curl -sf https://api.ipify.org)"
+    # Fetch the current public IPv4 address; bail with a clear message on failure
+    if ! CURRENT_IP="$(${pkgs.curl}/bin/curl -sf --max-time 10 https://api.ipify.org)"; then
+      echo "ip-monitor: failed to fetch public IP, skipping" >&2
+      exit 1
+    fi
 
     # Read the previously cached IP (empty string if the file does not exist yet)
     PREVIOUS_IP=""
@@ -34,17 +39,20 @@ let
       exit 0
     fi
 
-    # Persist the new IP before notifying so a crash during curl does not
-    # trigger duplicate notifications on the next run
+    # Send the ntfy notification first; only persist the new IP on success so
+    # that a failed notification is retried on the next run
+    if ! ${pkgs.curl}/bin/curl -sf --max-time 10 \
+        -H "Title: $HOST - IP changed" \
+        -H "Tags: warning,globe_with_meridians" \
+        -d "Public IP changed from ''${PREVIOUS_IP:-unknown} to $CURRENT_IP" \
+        "$NTFY_URL"; then
+      echo "ip-monitor: ntfy notification failed for IP $CURRENT_IP" >&2
+      exit 1
+    fi
+
+    # Persist the new IP only after a successful notification
     mkdir -p "${stateDir}"
     echo "$CURRENT_IP" > "${stateFile}"
-
-    # Send the ntfy notification
-    ${pkgs.curl}/bin/curl -sf \
-      -H "Title: azul – IP changed" \
-      -H "Tags: warning,globe_with_meridians" \
-      -d "Public IP changed from ''${PREVIOUS_IP:-unknown} to $CURRENT_IP" \
-      "$NTFY_URL"
   '';
 in
 {
