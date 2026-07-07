@@ -4,6 +4,7 @@ let
 in
 {
   "mail.age".publicKeys = [ user1 user2 ];
+  "ntfy.age".publicKeys = [ user1 user2 ];
 
 }
 
