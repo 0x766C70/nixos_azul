@@ -1,7 +1,6 @@
 # Systemd timers for periodic tasks.
 #
 # Services defined here:
-#   - my_ip         : send the current public IP by email every night at 03:30
 #   - ip_monitor    : check the public IP every 5 min; fire a ntfy notification
 #                     only when it has changed since the last successful check
 { config
@@ -70,9 +69,9 @@ in
   systemd.timers."ip_monitor" = {
     wantedBy = [ "timers.target" ];
     timerConfig = {
-      # Run at boot, then every 5 minutes
+      # Run at boot, then every 120 minutes
       OnBootSec = "1min";
-      OnUnitActiveSec = "5min";
+      OnUnitActiveSec = "120min";
       Unit = "ip_monitor.service";
     };
   };
@@ -89,25 +88,4 @@ in
     };
   };
 
-  # ── my_ip (nightly email with current IP) ──────────────────────────────────
-  systemd.timers."my_ip" = {
-    wantedBy = [ "timers.target" ];
-    timerConfig = {
-      OnCalendar = "*-*-* 3:30:00";
-      Unit = "my_ip.service";
-    };
-  };
-
-  systemd.services."my_ip" = {
-    description = "Send current public IP by email";
-    script = ''
-      ${pkgs.curl}/bin/curl -sf --max-time 10 https://api.ipify.org\?format\=json \
-        | ${pkgs.jq}/bin/jq -r '"Subject: ${config.networking.hostName} ip\n${config.networking.hostName} ip:\(.ip)"' \
-        | ${pkgs.msmtp}/bin/msmtp thomas@criscione.fr
-    '';
-    serviceConfig = {
-      Type = "oneshot";
-      User = "root";
-    };
-  };
 }
