@@ -19,7 +19,7 @@ let
 
     HOST="${config.networking.hostName}"
 
-    # Resolve the ntfy URL stored in the agenix secret
+    # Resolve the ntfy token stored in the agenix secret
     NTFY_TOKEN="$(cat ${config.age.secrets.ntfy.path})"
 
     # Fetch the current public IPv4 address; bail with a clear message on failure
@@ -42,10 +42,12 @@ let
     # Send the ntfy notification first; only persist the new IP on success so
     # that a failed notification is retried on the next run
     if ! ${pkgs.curl}/bin/curl -sf --max-time 10 \
+        -u "homeserver_azul:$NTFY_TOKEN" \
         -H "Title: $HOST - IP changed" \
         -H "Tags: warning,globe_with_meridians" \
         -d "Public IP changed from ''${PREVIOUS_IP:-unknown} to $CURRENT_IP" \
-        "$NTFY_URL"; then
+        "https://ntfy.vlp.fdn.fr/my_ip"
+    then
       echo "ip-monitor: ntfy notification failed for IP $CURRENT_IP" >&2
       exit 1
     fi
@@ -57,9 +59,8 @@ let
 in
 {
   # ── agenix secret ──────────────────────────────────────────────────────────
-  # The secret file must contain a single line with the full ntfy endpoint URL,
-  # e.g.  https://ntfy.sh/my-private-topic
-  #       https://ntfy.example.com/azul-alerts
+  # The secret file must contain a single line with the ntfy token used for
+  # HTTP basic auth (user: homeserver_azul).
   age.secrets.ntfy = {
     file = ../secrets/ntfy.age;
     owner = "root";
