@@ -42,13 +42,11 @@ let
     # Send the ntfy notification first; only persist the new IP on success so
     # that a failed notification is retried on the next run
     if ! ${pkgs.curl}/bin/curl -sf --max-time 10 \
+        -u "homeserver_azul:$NTFY_TOKEN" \
         -H "Title: $HOST - IP changed" \
         -H "Tags: warning,globe_with_meridians" \
         -d "Public IP changed from ''${PREVIOUS_IP:-unknown} to $CURRENT_IP" \
-        --config - <<EOF
-user = "homeserver_azul:$NTFY_TOKEN"
-url = "https://ntfy.vlp.fdn.fr/my_ip"
-EOF
+        "https://ntfy.vlp.fdn.fr/my_ip"
     then
       echo "ip-monitor: ntfy notification failed for IP $CURRENT_IP" >&2
       exit 1
