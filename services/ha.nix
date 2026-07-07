@@ -5,6 +5,7 @@
 {
   services.home-assistant = {
     enable = true;
+    package = (pkgs.home-assistant.override { extraPackages = ps: [ ps.psycopg2 ]; });
     extraComponents = [
       # Components required to complete the onboarding
       "analytics"
@@ -17,12 +18,8 @@
       "isal"
     ];
     config = {
-      # Includes dependencies for a basic setup
-      # https://www.home-assistant.io/integrations/default_config/
       default_config = { };
 
-      # Required when running behind a reverse proxy (Caddy)
-      # https://www.home-assistant.io/integrations/http/
       http = {
         use_x_forwarded_for = true;
         trusted_proxies = [

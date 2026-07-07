@@ -20,7 +20,7 @@ let
     HOST="${config.networking.hostName}"
 
     # Resolve the ntfy URL stored in the agenix secret
-    NTFY_URL="$(cat ${config.age.secrets.ntfy.path})"
+    NTFY_TOKEN="$(cat ${config.age.secrets.ntfy.path})"
 
     # Fetch the current public IPv4 address; bail with a clear message on failure
     if ! CURRENT_IP="$(${pkgs.curl}/bin/curl -sf --max-time 10 https://api.ipify.org)"; then
