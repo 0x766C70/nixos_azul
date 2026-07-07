@@ -15,7 +15,7 @@ let
 
   # Shell script that does the actual comparison + notification
   ipMonitorScript = pkgs.writeShellScript "ip-monitor" ''
-    set -uo pipefail
+    set -euo pipefail
 
     HOST="${config.networking.hostName}"
 
@@ -100,8 +100,8 @@ in
   systemd.services."my_ip" = {
     description = "Send current public IP by email";
     script = ''
-      ${pkgs.curl}/bin/curl https://api.ipify.org\?format\=json 2> /dev/null \
-        | ${pkgs.jq}/bin/jq -r '"Subject: azul ip\nazul ip:\(.ip)"' \
+      ${pkgs.curl}/bin/curl -sf --max-time 10 https://api.ipify.org\?format\=json \
+        | ${pkgs.jq}/bin/jq -r '"Subject: ${config.networking.hostName} ip\n${config.networking.hostName} ip:\(.ip)"' \
         | ${pkgs.msmtp}/bin/msmtp thomas@criscione.fr
     '';
     serviceConfig = {
