@@ -13,6 +13,7 @@
       ./services/ha.nix
       ./system/caddy.nix
       ./system/firewall.nix
+      ./system/timers.nix
     ];
 
   # Bootloader.
@@ -105,24 +106,6 @@
     usbutils
     home-assistant
   ];
-
-  systemd.timers."my_ip" = {
-    wantedBy = [ "timers.target" ];
-    timerConfig = {
-      OnCalendar = "*-*-* 3:30:00";
-      Unit = "my_ip.service";
-    };
-  };
-
-  systemd.services."my_ip" = {
-    script = ''
-      ${pkgs.curl}/bin/curl https://api.ipify.org\?format\=json 2> /dev/null | ${pkgs.jq}/bin/jq -r '"Subject: azul ip\nazul ip:\(.ip)"' | ${pkgs.msmtp}/bin/msmtp thomas@criscione.fr
-    '';
-    serviceConfig = {
-      Type = "oneshot";
-      User = "root";
-    };
-  };
 
   services.openssh = {
     enable = true;
