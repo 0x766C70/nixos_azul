@@ -45,7 +45,7 @@ let
         -H "Title: $HOST - IP changed" \
         -H "Tags: warning,globe_with_meridians" \
         -d "Public IP changed from ''${PREVIOUS_IP:-unknown} to $CURRENT_IP" \
-        "https://ntfy.vlp.fdn.fr/my_ip"
+        "https://ntfy.799c70.com/my_ip"
     then
       echo "ip-monitor: ntfy notification failed for IP $CURRENT_IP" >&2
       exit 1
