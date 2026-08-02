@@ -3,8 +3,10 @@ let
   # Ports exposed on all interfaces
   publicTCPPorts = [
     1337 # SSH
-    80   # HTTP  (Caddy — redirects to HTTPS)
-    443  # HTTPS (Caddy)
+    80 # HTTP  (Caddy — redirects to HTTPS)
+    443 # HTTPS (Caddy)
+    1400 # Sonos
+    1443 # Sonos
   ];
 
   # Ports accessible only via Tailscale (tailscale0)

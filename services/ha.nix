@@ -19,7 +19,7 @@
       "xiaomi_miio"
       "nuki"
       "sensibo"
-      "tplink" 
+      "tplink"
       "sonos"
       "smartthings"
       "radarr"
@@ -32,10 +32,16 @@
       http = {
         use_x_forwarded_for = true;
         trusted_proxies = [
-          "127.0.0.1"      # localhost (Caddy reverse proxy)
-          "::1"            # localhost IPv6
-          "100.64.0.0/10"  # Tailscale CGNAT range
+          "127.0.0.1" # localhost (Caddy reverse proxy)
+          "::1" # localhost IPv6
+          "100.64.0.0/10" # Tailscale CGNAT range
         ];
+      };
+
+      sonos = {
+        media_player = {
+          hosts = [ "192.168.2.10" ];
+        };
       };
     };
   };
