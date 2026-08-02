@@ -9,7 +9,8 @@ NixOS configuration for **azul** — a home-server running NixOS 24.11 (flakes).
 | Property      | Value                   |
 |---------------|-------------------------|
 | Hostname      | `azul`                  |
-| IP address    | `192.168.1.163`         |
+| IP address    | `192.168.2.8`           |
+| Tailscale IP  | `100.64.0.13`           |
 | Architecture  | `x86_64-linux`          |
 | NixOS channel | `nixos-24.11`           |
 | Timezone      | `Europe/Paris`          |
