@@ -10,6 +10,11 @@ let
   ];
 
   # Ports accessible only via Tailscale (tailscale0)
+  localTCPPorts = [
+    8123 # HA — direct access via reverse maison
+  ];
+
+  # Ports accessible only via Tailscale (tailscale0)
   tailscaleTCPPorts = [
     8123 # HA — direct access via Tailscale (Caddy still reaches it via localhost)
   ];
@@ -18,9 +23,9 @@ in
   networking.nftables.enable = true;
   networking.firewall = {
     enable = true;
-    # Required for correct routing of VPN (OpenVPN/Tailscale) traffic with nftables
     checkReversePath = "loose";
     allowedTCPPorts = publicTCPPorts;
+    interfaces."enp1s0".allowedTCPPorts = localTCPPorts;
     interfaces."tailscale0".allowedTCPPorts = tailscaleTCPPorts;
   };
 }
