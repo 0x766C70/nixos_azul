@@ -18,6 +18,7 @@
       "xiaomi_ble"
       "xiaomi_miio"
       "nuki"
+      "onvif"
       "sensibo"
       "tplink"
       "sonos"
@@ -34,6 +35,8 @@
         trusted_proxies = [
           "127.0.0.1" # localhost (Caddy reverse proxy)
           "::1" # localhost IPv6
+          "192.168.1.0/24" # Paris network
+          "192.168.2.0/24" # Azul network
           "100.64.0.0/10" # Tailscale CGNAT range
         ];
       };
