@@ -30,6 +30,7 @@ NixOS configuration for **azul** — a home-server running NixOS 24.11 (flakes).
 ├── home.nix                   # Home Manager configuration (user vlp)
 ├── services/
 │   ├── ha.nix                 # Home Assistant
+│   ├── freshrss.nix           # FreshRSS
 │   └── msmtp.nix              # MSMTP (mail sending)
 ├── system/
 │   ├── caddy.nix              # Caddy reverse proxy
@@ -75,6 +76,12 @@ Caddy reverse proxy at `azul.vlp.fdn.fr` (HTTPS) or directly via Tailscale.
 Sends system mail via Infomaniak SMTP (`mail.infomaniak.com:587`, STARTTLS).
 Credentials are stored in the agenix-managed secret `mail.age`.
 
+### FreshRSS (`services/freshrss.nix`)
+
+FreshRSS is enabled with the NixOS module and served by nginx on
+`127.0.0.1:8580` (also reachable via the host IP for external reverse-proxy
+backends). Authentication mode is set to `http_auth` for proxy-managed auth.
+
 ### Caddy (`system/caddy.nix`)
 
 Caddy reverse proxy configured to serve `azul.vlp.fdn.fr` with automatic
@@ -92,6 +99,7 @@ nftables-based firewall with two tiers of access:
 | 1400 | TCP      | all         | Sonos                  |
 | 1443 | TCP      | all         | Sonos (TLS)            |
 | 8123 | TCP      | tailscale0  | Home Assistant (TS)    |
+| 8580 | TCP      | enp1s0      | FreshRSS backend       |
 
 `checkReversePath = "loose"` is set to allow correct routing with OpenVPN /
 Tailscale.
