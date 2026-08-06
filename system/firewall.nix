@@ -12,6 +12,7 @@ let
   # Ports accessible only via Tailscale (tailscale0)
   localTCPPorts = [
     8123 # HA — direct access via reverse maison
+    8580 # FreshRSS — backend port for external reverse proxy
   ];
 
   # Ports accessible only via Tailscale (tailscale0)
