@@ -5,7 +5,7 @@ in
 {
   services.freshrss = {
     enable = true;
-    baseUrl = "http://127.0.0.1:${toString freshRssPort}";
+    baseUrl = "http://192.168.2.8:${toString freshRssPort}";
     authType = "http_auth";
     webserver = "nginx";
     virtualHost = "freshrss";
