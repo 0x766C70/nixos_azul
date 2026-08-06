@@ -79,8 +79,8 @@ Credentials are stored in the agenix-managed secret `mail.age`.
 ### FreshRSS (`services/freshrss.nix`)
 
 FreshRSS is enabled with the NixOS module and served by nginx on
-`127.0.0.1:8580` (also reachable via the host IP for external reverse-proxy
-backends). Authentication mode is set to `http_auth` for proxy-managed auth.
+`0.0.0.0:8580` (including `127.0.0.1:8580` for local access). Authentication
+mode is set to `http_auth` for proxy-managed auth.
 
 ### Caddy (`system/caddy.nix`)
 
