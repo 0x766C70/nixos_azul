@@ -1,11 +1,12 @@
 { ... }:
 let
+  hostIp = "192.168.2.8";
   freshRssPort = 8580;
 in
 {
   services.freshrss = {
     enable = true;
-    baseUrl = "http://192.168.2.8:${toString freshRssPort}";
+    baseUrl = "http://${hostIp}:${toString freshRssPort}";
     authType = "http_auth";
     webserver = "nginx";
     virtualHost = "freshrss";
@@ -16,7 +17,11 @@ in
     default = true;
     listen = [
       {
-        addr = "0.0.0.0";
+        addr = "127.0.0.1";
+        port = freshRssPort;
+      }
+      {
+        addr = hostIp;
         port = freshRssPort;
       }
     ];
