@@ -11,7 +11,6 @@
       "analytics"
       "google_translate"
       "met"
-      "radio_browser"
       "isal"
       "shelly"
       "mqtt"
@@ -28,8 +27,12 @@
       "lidarr"
     ];
     config = {
-      default_config = { };
-
+      default_config = { 
+      };
+      homeassistant = {
+        external_url = "https://dashboard.766c70.com";
+        internal_url = "http://192.168.2.8:8123";
+      };
       http = {
         use_x_forwarded_for = true;
         trusted_proxies = [
