@@ -11,7 +11,6 @@
       ./hardware-configuration.nix
       ./services/msmtp.nix
       ./services/ha.nix
-      ./services/freshrss.nix
       ./system/caddy.nix
       ./system/firewall.nix
       ./system/timers.nix
