@@ -7,22 +7,16 @@ in
   services.freshrss = {
     enable = true;
     baseUrl = "http://${hostIp}:${toString freshRssPort}";
-    authType = "http_auth";
-    webserver = "nginx";
-    virtualHost = "freshrss";
+    defaultUser = "vlp";
+    passwordFile = "/tmp/freshrss";
   };
-
-  services.nginx.virtualHosts."freshrss" = {
-    serverName = "_";
-    default = true;
-    listen = [
+  services.postgresql = {
+    enable = true;
+    ensureDatabases = [ "freshrss" ];
+    ensureUsers = [
       {
-        addr = "127.0.0.1";
-        port = freshRssPort;
-      }
-      {
-        addr = hostIp;
-        port = freshRssPort;
+        name = "freshrss";
+        ensureDBOwnership = true;
       }
     ];
   };
