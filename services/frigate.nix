@@ -1,0 +1,85 @@
+{ config
+, pkgs
+, ...
+}:
+let
+  cameraUser = "azul_tapo";
+  # TODO: migrate to agenix secret before going to production
+  cameraPassword = "hmiME4jpNTcU14BSS4BD";
+  cameraIp = "192.168.2.22";
+in
+{
+  services.frigate = {
+    enable = true;
+    hostname = "frigate.local";
+    settings = {
+      mqtt = {
+        enabled = true;
+        host = "192.168.1.42";
+        port = 1883;
+        user = "frigate";
+        # TODO: migrate to agenix secret before going to production
+        password = "frigate123";
+      };
+
+      cameras = {
+        tapo_azul = {
+          ffmpeg = {
+            inputs = [
+              {
+                # Main stream for recording (high quality)
+                path = "rtsp://${cameraUser}:${cameraPassword}@${cameraIp}/stream1";
+                roles = [ "record" ];
+              }
+              {
+                # Sub-stream for detection (lower CPU usage)
+                path = "rtsp://${cameraUser}:${cameraPassword}@${cameraIp}/stream2";
+                roles = [ "detect" ];
+              }
+            ];
+          };
+
+          detect = {
+            enabled = true;
+            width = 1280;
+            height = 720;
+            fps = 5;
+          };
+
+          record = {
+            enabled = true;
+            retain = {
+              days = 7;
+              mode = "motion";
+            };
+            events = {
+              retain = {
+                default = 14;
+                mode = "motion";
+              };
+            };
+          };
+
+          motion = {
+            mask = [ ];
+          };
+        };
+      };
+
+      detectors = {
+        cpu = {
+          type = "cpu";
+          num_threads = 3;
+        };
+      };
+
+      record = {
+        enabled = true;
+        retain = {
+          days = 7;
+          mode = "motion";
+        };
+      };
+    };
+  };
+}
