@@ -116,7 +116,6 @@ in
       cameras = {
         tapo_azul = {
           ffmpeg = {
-            hwaccel_args = "preset-vaapi"; # Offload H.264/H.265 decoding to Intel iGPU via VA-API
             inputs = [
               {
                 # Main stream for recording (high quality)
@@ -159,12 +158,13 @@ in
       };
 
       detectors = {
-        ov = {
-          type = "openvino";
-          device = "GPU";
+        cpu = {
+          type = "cpu";
+          num_threads = 3;
         };
       };
 
+<<<<<<< HEAD
       model = {
         path = "${openvinoModelDir}/ssdlite_mobilenet_v2.xml";
         labelmap_path = "${pkgs.frigate}/share/frigate/coco_91cl_bkgr.txt";
@@ -174,6 +174,8 @@ in
         height = 300;
       };
 
+=======
+>>>>>>> parent of 8b1ca03 (Merge pull request #8 from 0x766C70/copilot/optimize-graphics-intel-uhd)
       record = {
         enabled = true;
         retain = {
