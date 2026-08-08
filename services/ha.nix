@@ -10,6 +10,7 @@
       # Components required to complete the onboarding
       "analytics"
       "google_translate"
+      "radio_browser"
       "met"
       "isal"
       "shelly"
@@ -22,9 +23,6 @@
       "tplink"
       "sonos"
       "smartthings"
-      "radarr"
-      "sonarr"
-      "lidarr"
     ];
     config = {
       default_config = { 
@@ -32,6 +30,14 @@
       homeassistant = {
         external_url = "https://dashboard.766c70.com";
         internal_url = "http://192.168.2.8:8123";
+        name = "Paris";
+        latitude = "48.8885";
+        longitude = "2.3756";
+        elevation = 35;
+        country = "FR";
+        currency = "EUR";
+        unit_system = "metric";
+        time_zone = "Europe/Paris";
       };
       http = {
         use_x_forwarded_for = true;

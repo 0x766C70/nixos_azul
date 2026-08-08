@@ -13,13 +13,16 @@ in
     enable = true;
     hostname = "frigate.local";
     settings = {
+      auth = {
+        enabled = false;
+      };
       mqtt = {
         enabled = true;
         host = "192.168.1.42";
         port = 1883;
         user = "frigate";
         # TODO: migrate to agenix secret before going to production
-        password = "frigate123";
+        password = "qImHbKqI6AQF";
       };
 
       cameras = {
