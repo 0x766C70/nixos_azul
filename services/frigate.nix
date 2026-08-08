@@ -54,8 +54,10 @@ let
     trap 'rm -rf "$TMP"' EXIT
 
     echo "Downloading SSDLite MobileNet v2 TensorFlow model..."
+    # TODO: verify integrity with sha256sum once a known-good hash is pinned;
+    # the current approach trusts TLS on download.tensorflow.org for now.
     ${pkgs.wget}/bin/wget -q \
-      "http://download.tensorflow.org/models/object_detection/ssdlite_mobilenet_v2_coco_2018_05_09.tar.gz" \
+      "https://download.tensorflow.org/models/object_detection/ssdlite_mobilenet_v2_coco_2018_05_09.tar.gz" \
       -O "$TMP/model.tar.gz"
     tar xzf "$TMP/model.tar.gz" -C "$TMP"
 
@@ -75,10 +77,15 @@ in
     description = "Generate Frigate OpenVINO IR model on first boot";
     # Run before Frigate starts, but only needs to succeed once
     wantedBy = [ "multi-user.target" ];
+    wants = [ "network-online.target" ];
+    after = [ "network-online.target" ];
     before = [ "frigate.service" ];
     serviceConfig = {
       Type = "oneshot";
       RemainAfterExit = true;
+      # Run as the frigate user so generated model files are readable by frigate.service
+      User = "frigate";
+      Group = "frigate";
       StateDirectory = "frigate/openvino-model";
       ExecStart = generateModelScript;
     };
