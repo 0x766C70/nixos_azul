@@ -10,6 +10,9 @@ let
   openvinoModelDir = "/var/lib/frigate/openvino-model";
 in
 {
+  systemd.services.frigate.serviceConfig.AmbientCapabilities = [ "CAP_PERFMON" ];
+  systemd.services.frigate.serviceConfig.CapabilityBoundingSet = [ "CAP_PERFMON" ];
+  
   services.frigate = {
     enable = true;
     hostname = "frigate.local";
@@ -29,7 +32,7 @@ in
       cameras = {
         tapo_azul = {
           ffmpeg = {
-            #hwaccel_args = "preset-vaapi"; # Offload H.264/H.265 decoding to Intel iGPU via VA-API
+            hwaccel_args = "preset-vaapi"; # Offload H.264/H.265 decoding to Intel iGPU via VA-API
             inputs = [
               {
                 # Main stream for recording (high quality)
@@ -72,23 +75,23 @@ in
       };
 
       detectors = {
-        #cpu = {
-        #  type = "cpu";
-        #  num_threads = 3;
-        #};
-        ov = {
-          type = "openvino";
-          device = "GPU";
+        cpu = {
+          type = "cpu";
+          num_threads = 3;
         };
+        #ov = {
+        #  type = "openvino";
+        #  device = "GPU";
+        #};
       };
-      model = {
-        path = "${openvinoModelDir}/ssdlite_mobilenet_v2.xml";
-        labelmap_path = "${pkgs.frigate}/share/frigate/coco_91cl_bkgr.txt";
-        input_tensor = "nhwc";
-        input_pixel_format = "bgr";
-        width = 300;
-        height = 300;
-      };
+      #model = {
+      #  path = "${openvinoModelDir}/ssdlite_mobilenet_v2.xml";
+      #  labelmap_path = "${pkgs.frigate}/share/frigate/coco_91cl_bkgr.txt";
+      #  input_tensor = "nhwc";
+      #  input_pixel_format = "bgr";
+      #  width = 300;
+      #  height = 300;
+      #};
       record = {
         enabled = true;
         retain = {
