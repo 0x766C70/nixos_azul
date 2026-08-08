@@ -32,20 +32,12 @@ in
                 path = "rtsp://${cameraUser}:${cameraPassword}@${cameraIp}/stream1";
                 roles = [ "record" ];
               }
-              {
-                # Sub-stream for detection (lower CPU usage)
-                path = "rtsp://${cameraUser}:${cameraPassword}@${cameraIp}/stream2";
-                roles = [ "detect" ];
-              }
             ];
           };
 
-          detect = {
-            enabled = true;
-            width = 1280;
-            height = 720;
-            fps = 5;
-          };
+	  detect = {
+	    enabled = false;
+	  };
 
           record = {
             enabled = true;
