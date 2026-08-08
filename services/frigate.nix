@@ -32,6 +32,11 @@ in
                 path = "rtsp://${cameraUser}:${cameraPassword}@${cameraIp}/stream1";
                 roles = [ "record" ];
               }
+              {
+                # Sub-stream required for detect pipeline (low resolution)
+                path = "rtsp://${cameraUser}:${cameraPassword}@${cameraIp}/stream2";
+                roles = [ "detect" ];
+              }
             ];
           };
 
