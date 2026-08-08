@@ -122,6 +122,15 @@
     powerOnBoot = false;
   };
 
+  # Intel UHD 16EU iGPU: VA-API decoding + OpenVINO inference for Frigate
+  hardware.graphics = {
+    enable = true;
+    extraPackages = with pkgs; [
+      intel-media-driver    # iHD VA-API driver for Gen 8+ / Xe iGPUs
+      intel-compute-runtime # OpenCL/OpenVINO compute runtime
+      vpl-gpu-rt            # Intel Video Processing Library runtime
+    ];
+  };
 
   services.tailscale = {
     enable = true;
