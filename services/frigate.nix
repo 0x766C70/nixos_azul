@@ -75,23 +75,23 @@ in
       };
 
       detectors = {
-        cpu = {
-          type = "cpu";
-          num_threads = 3;
-        };
-        #ov = {
-        #  type = "openvino";
-        #  device = "GPU";
+        #cpu = {
+        #  type = "cpu";
+        #  num_threads = 3;
         #};
+        ov = {
+          type = "openvino";
+          device = "GPU";
+        };
       };
-      #model = {
-      #  path = "${openvinoModelDir}/ssdlite_mobilenet_v2.xml";
-      #  labelmap_path = "${openvinoModelDir}/coco_91cl_bkgr.txt";
-      #  input_tensor = "nhwc";
-      #  input_pixel_format = "bgr";
-      #  width = 300;
-      #  height = 300;
-      #};
+      model = {
+        path = "${openvinoModelDir}/ssdlite_mobilenet_v2.xml";
+        labelmap_path = "${openvinoModelDir}/coco_91cl_bkgr.txt";
+        input_tensor = "nhwc";
+        input_pixel_format = "bgr";
+        width = 300;
+        height = 300;
+      };
       record = {
         enabled = true;
         retain = {
