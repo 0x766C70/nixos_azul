@@ -89,6 +89,7 @@
     cryptsetup
     wget
     git
+    tig
     msmtp
     tmux
     openssh
