@@ -1,4 +1,4 @@
-{ ... }:
+{ lib, ... }:
 let
   cameraUser = "azul_tapo";
   # TODO: migrate to agenix secret before going to production
@@ -9,6 +9,7 @@ in
   services.frigate = {
     enable = true;
     hostname = "frigate.local";
+    vaapiDriver = "iHD";
     settings = {
       auth = {
         enabled = false;
@@ -21,6 +22,18 @@ in
         # TODO: migrate to agenix secret before going to production
         password = "qImHbKqI6AQF";
       };
+      semantic_search = {
+        enabled = false;
+      };
+      face_recognition = {
+        enabled = false;
+      };
+      lpr = {
+        enabled = false;
+      };
+      audio_transcription = {
+        enabled = false;
+      };
 
       cameras = {
         tapo_azul = {
@@ -32,12 +45,17 @@ in
                 path = "rtsp://${cameraUser}:${cameraPassword}@${cameraIp}/stream1";
                 roles = [ "record" ];
               }
+              {
+                # Substream for motion analysis to keep CPU usage low
+                path = "rtsp://${cameraUser}:${cameraPassword}@${cameraIp}/stream2";
+                roles = [ "detect" ];
+              }
             ];
           };
           detect = {
             enabled = false;
-            width = 1280;
-            height = 720;
+            width = 640;
+            height = 360;
             fps = 5;
           };
           record = {
@@ -53,7 +71,19 @@ in
               };
             };
           };
+          review = {
+            alerts = {
+              enabled = false;
+            };
+            detections = {
+              enabled = false;
+            };
+            genai = {
+              enabled = false;
+            };
+          };
           motion = {
+            enabled = true;
             mask = [ ];
           };
         };
@@ -67,5 +97,9 @@ in
         };
       };
     };
+  };
+
+  systemd.services.frigate.serviceConfig = {
+    SupplementaryGroups = lib.mkAfter [ "video" ];
   };
 }
