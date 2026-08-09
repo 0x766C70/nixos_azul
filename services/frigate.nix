@@ -48,6 +48,10 @@ in
                 path = "rtsp://${cameraUser}:${cameraPassword}@${cameraIp}/stream1";
                 roles = [ "record" ];
               }
+              {
+   	        path = "rtsp://${cameraUser}:${cameraPassword}@${cameraIp}/stream2";
+	        roles = [ "detect" ];  # live view only; ML detection disabled below
+	      }
             ];
           };
           detect = {
@@ -55,30 +59,6 @@ in
             width = 1280;
             height = 720;
             fps = 5;
-          };
-          record = {
-            enabled = true;
-            retain = {
-              days = 3;
-              mode = "motion";
-            };
-            #events = {
-              #retain = {
-              #  default = 7;
-              #  mode = "motion";
-              #};
-            #};
-          };
-          review = {
-            alerts = {
-              enabled = false;
-            };
-            detections = {
-              enabled = false;
-            };
-            genai = {
-              enabled = false;
-            };
           };
           motion = {
             enabled = true;
