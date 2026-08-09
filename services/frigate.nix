@@ -50,7 +50,7 @@ in
             ];
           };
           detect = {
-            enabled = false;
+            enabled = true;
             width = 1280;
             height = 720;
             fps = 5;
@@ -58,19 +58,19 @@ in
           record = {
             enabled = true;
             retain = {
-              days = 7;
+              days = 3;
               mode = "motion";
             };
             events = {
               retain = {
-                default = 14;
+                default = 7;
                 mode = "motion";
               };
             };
           };
           review = {
             alerts = {
-              enabled = true;
+              enabled = false;
             };
             detections = {
               enabled = false;
