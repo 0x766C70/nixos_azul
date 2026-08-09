@@ -55,6 +55,29 @@
           hosts = [ "192.168.2.10" ];
         };
       };
+
+      # Frigate motion sensor via MQTT
+      binary_sensor = [
+        {
+          platform = "mqtt";
+          name = "Tapo Azul Motion";
+          state_topic = "frigate/tapo_azul/motion";
+          payload_on = "ON";
+          payload_off = "OFF";
+          device_class = "motion";
+          availability_topic = "frigate/available";
+        }
+      ];
+
+      # Frigate camera live view (same host, Frigate on port 5000)
+      camera = [
+        {
+          platform = "generic";
+          name = "Tapo Azul";
+          still_image_url = "http://localhost:5000/api/tapo_azul/latest.jpg";
+          stream_source = "http://localhost:5000/api/tapo_azul/stream";
+        }
+      ];
     };
   };
 }
