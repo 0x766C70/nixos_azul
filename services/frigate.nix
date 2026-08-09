@@ -11,7 +11,7 @@ in
     vaapiDriver = "iHD";
     settings = {
       auth = {
-        enabled = false;
+        enabled = true;
       };
       mqtt = {
         enabled = true;
@@ -66,7 +66,7 @@ in
           };
           review = {
             alerts = {
-              enabled = false;
+              enabled = true;
             };
             detections = {
               enabled = false;
