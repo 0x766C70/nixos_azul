@@ -43,6 +43,10 @@ in
                 path = "rtsp://${cameraUser}:${cameraPassword}@${cameraIp}/stream1";
                 roles = [ "record" ];
               }
+              {
+   		 path = "rtsp://${cameraUser}:${cameraPassword}@${cameraIp}/stream2";  # sub-stream
+		 roles = [ "detect" ];
+	      }
             ];
           };
           detect = {
