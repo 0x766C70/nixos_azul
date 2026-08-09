@@ -1,7 +1,6 @@
 { ... }:
 let
   cameraUser = "azul_tapo";
-  # TODO: migrate to agenix secret before going to production
   cameraPassword = "hmiME4jpNTcU14BSS4BD";
   cameraIp = "192.168.2.22";
 in
@@ -19,7 +18,6 @@ in
         host = "192.168.1.42";
         port = 1883;
         user = "frigate";
-        # TODO: migrate to agenix secret before going to production
         password = "qImHbKqI6AQF";
       };
       semantic_search = {
@@ -45,17 +43,12 @@ in
                 path = "rtsp://${cameraUser}:${cameraPassword}@${cameraIp}/stream1";
                 roles = [ "record" ];
               }
-              {
-                # Substream for motion analysis to keep CPU usage low
-                path = "rtsp://${cameraUser}:${cameraPassword}@${cameraIp}/stream2";
-                roles = [ "detect" ];
-              }
             ];
           };
           detect = {
             enabled = false;
-            width = 640;
-            height = 360;
+            width = 1280;
+            height = 720;
             fps = 5;
           };
           record = {
