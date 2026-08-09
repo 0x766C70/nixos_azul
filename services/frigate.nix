@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ ... }:
 let
   cameraUser = "azul_tapo";
   # TODO: migrate to agenix secret before going to production
@@ -98,8 +98,5 @@ in
       };
     };
   };
-
-  systemd.services.frigate.serviceConfig = {
-    SupplementaryGroups = lib.mkAfter [ "video" ];
-  };
+  users.users.frigate.extraGroups = [ "video" ];
 }
