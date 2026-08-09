@@ -34,7 +34,12 @@ in
               }
             ];
           };
-
+          detect = {
+            enabled = true;
+            width = 1280;
+            height = 720;
+            fps = 5;
+          };
           record = {
             enabled = true;
             retain = {
@@ -48,7 +53,6 @@ in
               };
             };
           };
-
           motion = {
             mask = [ ];
           };
