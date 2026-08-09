@@ -32,25 +32,26 @@ in
       audio_transcription = {
         enabled = false;
       };
-
+      record = {
+        enabled = true;
+        retain = {
+          days = 3;
+          mode = "motion";
+        };
+      };
       cameras = {
         tapo_azul = {
           ffmpeg = {
             hwaccel_args = "preset-vaapi"; # Offload H.264/H.265 decoding to Intel iGPU via VA-API
             inputs = [
               {
-                # Main stream for recording (high quality)
                 path = "rtsp://${cameraUser}:${cameraPassword}@${cameraIp}/stream1";
                 roles = [ "record" ];
               }
-              {
-   		 path = "rtsp://${cameraUser}:${cameraPassword}@${cameraIp}/stream2";  # sub-stream
-		 roles = [ "detect" ];
-	      }
             ];
           };
           detect = {
-            enabled = true;
+            enabled = false;
             width = 1280;
             height = 720;
             fps = 5;
@@ -61,12 +62,12 @@ in
               days = 3;
               mode = "motion";
             };
-            events = {
-              retain = {
-                default = 7;
-                mode = "motion";
-              };
-            };
+            #events = {
+              #retain = {
+              #  default = 7;
+              #  mode = "motion";
+              #};
+            #};
           };
           review = {
             alerts = {
@@ -83,14 +84,6 @@ in
             enabled = true;
             mask = [ ];
           };
-        };
-      };
-
-      record = {
-        enabled = true;
-        retain = {
-          days = 7;
-          mode = "motion";
         };
       };
     };
