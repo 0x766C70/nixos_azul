@@ -3,6 +3,9 @@ let
   cameraUser = "azul_tapo";
   cameraPassword = "hmiME4jpNTcU14BSS4BD";
   cameraIp = "192.168.2.22";
+  detectSize = 640;
+  modelName = "yolo_nas_s"; 
+  modelPath = "/var/lib/frigate/models/${modelName}.xml";
 in
 {
   services.frigate = {
@@ -15,7 +18,7 @@ in
       };
       mqtt = {
         enabled = true;
-        host = "192.168.1.42";
+        host = "mqtt.766c70.com";
         port = 1883;
         user = "frigate";
         password = "qImHbKqI6AQF";
@@ -43,6 +46,7 @@ in
         tapo_azul = {
           ffmpeg = {
             hwaccel_args = "preset-vaapi"; # Offload H.264/H.265 decoding to Intel iGPU via VA-API
+
             inputs = [
               {
                 path = "rtsp://${cameraUser}:${cameraPassword}@${cameraIp}/stream1";
@@ -55,10 +59,19 @@ in
             ];
           };
           detect = {
-            enabled = false;
+            enabled = true;
             width = 1280;
             height = 720;
             fps = 5;
+          };
+          objects = {
+            track = [ "person" ]; # Customize this list
+            filters = {
+              person = {
+                min_area = 5000; # Ignore tiny "person" blobs (noise)
+                threshold = 0.8; # Confidence score (0.0 - 1.0)
+              };
+            };
           };
           motion = {
             enabled = true;
@@ -68,5 +81,8 @@ in
       };
     };
   };
-  users.users.frigate.extraGroups = [ "video" ];
+  users.users.frigate.extraGroups = [ "video" "render" ];
+  systemd.tmpfiles.rules = [
+    "d /var/lib/frigate/models 0755 root root -"
+  ];
 }

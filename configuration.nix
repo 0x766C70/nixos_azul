@@ -107,6 +107,7 @@
     pciutils
     usbutils
     home-assistant
+    mosquitto
   ];
 
   services.openssh = {
