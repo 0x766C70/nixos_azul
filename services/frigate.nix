@@ -23,6 +23,24 @@ in
         user = "frigate";
         password = "qImHbKqI6AQF";
       };
+      detectors = {
+        ov = {
+          type = "openvino";
+          device = "GPU";
+          model = {
+            path = modelPath;
+          };
+        };
+      };
+      model = {
+        model_type = "yolonas";
+        path = modelPath;
+        width = detectSize;
+        height = detectSize;
+        input_pixel_format = "bgr";
+        input_tensor = "nchw";
+        labelmap_path = "/labelmap/coco-80.txt";
+      };
       semantic_search = {
         enabled = false;
       };
