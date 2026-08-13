@@ -6,6 +6,7 @@ let
   detectSize = 640;
   modelName = "yolo_nas_s"; 
   modelPath = "/var/lib/frigate/models/${modelName}.xml";
+  labelPath = "/var/lib/frigate/labelmap/coco-80.txt";
 in
 {
   services.frigate = {
@@ -39,7 +40,7 @@ in
         height = detectSize;
         input_pixel_format = "bgr";
         input_tensor = "nchw";
-        labelmap_path = "/labelmap/coco-80.txt";
+        labelmap_path = labelPath;
       };
       semantic_search = {
         enabled = false;
