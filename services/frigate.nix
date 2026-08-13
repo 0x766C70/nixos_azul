@@ -1,4 +1,4 @@
-{ ... }:
+{ pkgs, ... }:
 let
   cameraUser = "azul_tapo";
   cameraPassword = "hmiME4jpNTcU14BSS4BD";
@@ -6,7 +6,6 @@ let
   detectSize = 640;
   modelName = "yolo_nas_s"; 
   modelPath = "/var/lib/frigate/models/${modelName}.xml";
-  labelPath = "/var/lib/frigate/labelmap/coco-80.txt";
 in
 {
   services.frigate = {
@@ -24,24 +23,24 @@ in
         user = "frigate";
         password = "qImHbKqI6AQF";
       };
-      detectors = {
-        ov = {
-          type = "openvino";
-          device = "GPU";
-          model = {
-            path = modelPath;
-          };
-        };
-      };
-      model = {
-        model_type = "yolonas";
-        path = modelPath;
-        width = detectSize;
-        height = detectSize;
-        input_pixel_format = "bgr";
-        input_tensor = "nchw";
-        labelmap_path = labelPath;
-      };
+      #detectors = {
+      #  ov = {
+      #    type = "openvino";
+      #    device = "GPU";
+      #    model = {
+      #      path = modelPath;
+      #    };
+      #  };
+      #};
+      #model = {
+      #  model_type = "yolonas";
+      #  path = modelPath;
+      #  width = detectSize;
+      #  height = detectSize;
+      #  input_pixel_format = "bgr";
+      #  input_tensor = "nchw";
+      #  labelmap_path = "${pkgs.frigate}/share/frigate/labelmap.txt";
+      #};
       semantic_search = {
         enabled = false;
       };
