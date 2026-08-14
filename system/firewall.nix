@@ -23,7 +23,18 @@ let
   ];
 in
 {
-  networking.nftables.enable = true;
+  networking.nftables = {
+    enable = true;
+    tables."azul-port-forward" = {
+      family = "ip";
+      content = ''
+        chain prerouting {
+          type nat hook prerouting priority dstnat; policy accept;
+          tcp dport 8132 dnat to 192.168.101.20:8123
+        }
+      '';
+    };
+  };
   networking.firewall = {
     enable = true;
     checkReversePath = "loose";
