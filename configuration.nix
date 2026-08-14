@@ -41,6 +41,13 @@
     enable = true;
     internalInterfaces = [ "incusbr1" ];
     externalInterface = "tun0";
+    forwardPorts = [
+      {
+        destination = "192.168.101.20:8123";
+        proto = "tcp";
+        sourcePort = 8132;
+      }
+    ];
   };
 
   virtualisation.incus.enable = true;

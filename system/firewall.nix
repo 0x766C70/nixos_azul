@@ -5,6 +5,7 @@ let
     1337 # SSH
     1400 # Sonos
     1443 # Sonos
+    8132 # Home Assistant forwarded to Incus
   ];
 
   # Ports accessible only via Tailscale (tailscale0)
