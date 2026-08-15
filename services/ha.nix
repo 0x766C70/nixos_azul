@@ -25,9 +25,9 @@
       "smartthings"
       "ntfy"
     ];
-    customComponents = [
-      pkgs = [ "home-assistant-custom-components.frigate" "home-assistant-custom-components.bodymiscale"]
-"]
+    customComponents = with pkgs.home-assistant-custom-components; [
+      frigate
+      bodymiscale
     ];
     config = {
       default_config = { 
