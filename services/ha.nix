@@ -23,6 +23,11 @@
       "tplink"
       "sonos"
       "smartthings"
+      "ntfy"
+    ];
+    customComponents = [
+      pkgs = [ "home-assistant-custom-components.frigate" "home-assistant-custom-components.bodymiscale"]
+"]
     ];
     config = {
       default_config = { 
