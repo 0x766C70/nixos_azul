@@ -18,7 +18,6 @@
       "xiaomi_ble"
       "xiaomi_miio"
       "nuki"
-      "onvif"
       "sensibo"
       "tplink"
       "sonos"
@@ -27,22 +26,21 @@
     ];
     customComponents = with pkgs.home-assistant-custom-components; [
       frigate
-      bodymiscale
     ];
     config = {
       default_config = { 
       };
       homeassistant = {
-        external_url = "https://dashboard.766c70.com";
+        external_url = "https://azul.766c70.com";
         internal_url = "http://192.168.2.8:8123";
-        name = "Paris";
-        latitude = "48.8885";
-        longitude = "2.3756";
+        name = "Alicante";
+        latitude = "38.2042";
+        longitude = "0.2853";
         elevation = 35;
-        country = "FR";
+        country = "ES";
         currency = "EUR";
         unit_system = "metric";
-        time_zone = "Europe/Paris";
+        time_zone = "Europe/Madrid";
       };
       http = {
         use_x_forwarded_for = true;
