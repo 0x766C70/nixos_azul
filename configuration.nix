@@ -33,7 +33,7 @@
       }];
     };
     defaultGateway = {
-      address = "192.168.1.1.";
+      address = "192.168.1.1";
       interface = "eno1";
     };
   };
