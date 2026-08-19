@@ -50,8 +50,8 @@ NixOS configuration for **azul** — a home-server running NixOS 24.11 (flakes).
 
 | Input         | Source                                          |
 |---------------|-------------------------------------------------|
-| nixpkgs       | `github:nixos/nixpkgs/nixos-24.11`              |
-| home-manager  | `github:nix-community/home-manager/release-24.11` |
+| nixpkgs       | `github:nixos/nixpkgs/nixos-26.05`              |
+| home-manager  | `github:nix-community/home-manager/release-26.05` |
 | agenix        | `github:ryantm/agenix`                          |
 
 ---

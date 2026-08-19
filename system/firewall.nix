@@ -5,21 +5,19 @@ let
     1337 # SSH
     1400 # Sonos
     1443 # Sonos
-    8132 # Home Assistant forwarded to Incus
+    8132 #
   ];
 
-  # Ports accessible only via Tailscale (tailscale0)
+  # Ports accessible only via local ports
   localTCPPorts = [
     80
     443
-    8123 # HA — direct access via reverse maison
   ];
 
   # Ports accessible only via Tailscale (tailscale0)
   tailscaleTCPPorts = [
     80
     443
-    8123 # HA — direct access via Tailscale (Caddy still reaches it via localhost)
   ];
 in
 {
