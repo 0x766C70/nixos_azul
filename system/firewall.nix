@@ -5,13 +5,16 @@ let
     1337 # SSH
     1400 # Sonos
     1443 # Sonos
-    8132 #
+    8123 # HA
   ];
 
   # Ports accessible only via local ports
   localTCPPorts = [
     80
     443
+    5000 # Frigate API
+    8554 # Frigate rtsp
+    8555 # Frigate webRTC
   ];
 
   # Ports accessible only via Tailscale (tailscale0)
