@@ -3,25 +3,20 @@ let
   # Ports exposed on all interfaces
   publicTCPPorts = [
     1337 # SSH
-    1400 # Sonos
-    1443 # Sonos
-    8123 # HA
+    #1400 # Sonos
+    #1443 # Sonos
+    #8123 # HA
   ];
 
   # Ports accessible only via local ports
   localTCPPorts = [
     80
     443
-    5000 # Frigate API
-    8554 # Frigate rtsp
-    8555 # Frigate webRTC
+    #5000 # Frigate API
+    #8554 # Frigate rtsp
+    #8555 # Frigate webRTC
   ];
 
-  # Ports accessible only via Tailscale (tailscale0)
-  tailscaleTCPPorts = [
-    80
-    443
-  ];
 in
 {
   networking.nftables = {
@@ -41,6 +36,5 @@ in
     checkReversePath = "loose";
     allowedTCPPorts = publicTCPPorts;
     interfaces."enp1s0".allowedTCPPorts = localTCPPorts;
-    interfaces."tailscale0".allowedTCPPorts = tailscaleTCPPorts;
   };
 }

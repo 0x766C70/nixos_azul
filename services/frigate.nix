@@ -4,7 +4,7 @@ let
   cameraPassword = "hmiME4jpNTcU14BSS4BD";
   cameraIp = "192.168.2.22";
   detectSize = 640;
-  modelName = "yolo_nas_s"; 
+  modelName = "yolo_nas_s";
   modelPath = "/var/lib/frigate/models/${modelName}.xml";
 in
 {
@@ -71,9 +71,9 @@ in
                 roles = [ "record" ];
               }
               {
-   	        path = "rtsp://${cameraUser}:${cameraPassword}@${cameraIp}/stream2";
-	        roles = [ "detect" ];  # live view only; ML detection disabled below
-	      }
+                path = "rtsp://${cameraUser}:${cameraPassword}@${cameraIp}/stream2";
+                roles = [ "detect" ]; # live view only; ML detection disabled below
+              }
             ];
           };
           detect = {

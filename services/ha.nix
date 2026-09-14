@@ -28,8 +28,7 @@
       frigate
     ];
     config = {
-      default_config = { 
-      };
+      default_config = { };
       homeassistant = {
         external_url = "https://azul.766c70.com";
         internal_url = "http://192.168.2.8:8123";
