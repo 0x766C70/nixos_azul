@@ -51,8 +51,9 @@
         trusted_proxies = [
           "127.0.0.1" # localhost
           "::1" # localhost IPv6
+          "100.64.0.5" # proxy-766c70 (container reverse proxy du VPS, azul.766c70.com)
           "100.64.0.14" # maison (frontal caddy nixos_maison)
-          "100.64.0.8" # VPS gateway-766c70 (frontal azul.766c70.com)
+          "100.64.0.8" # VPS gateway-766c70
           "192.168.2.1" # box internet (si forward de port)
         ];
       };
