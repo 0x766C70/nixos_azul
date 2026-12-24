@@ -8,17 +8,32 @@
 # donc {VAR} et PAS ${VAR}.
 # MQTT est volontairement désactivé (non utilisé pour le moment).
 { config
+, inputs
 , pkgs
 , ...
 }:
 let
   cameraUser = "azul_tapo";
   cameraIp = "192.168.2.22";
+  # Noms des caméras (doivent matcher les clés de settings.cameras ci-dessous)
+  cameraNames = [ "tapo_azul" ];
   # Modèle OpenVINO IR pour le détecteur GPU : ssdlite_mobilenet_v2 COCO (FP16),
   # entrée [1,300,300,3] uint8 NHWC/BGR, sortie unique [1,1,100,7] (NMS embarqué).
   # Miroir Hugging Face du modèle Open Model Zoo (storage.openvinotoolkit.org est
   # mort — le paquet nixpkgs frigate-openvino-model télécharge une page d'erreur).
   # Hash vérifiés contre le SHA256SUMS publié dans le repo HF.
+  # frigate 0.18 ne shippe plus coco_91cl_bkgr.txt : on le reconstruit à partir
+  # du labelmap 0-based embarqué (0=person, ...) en ajoutant __background__ en
+  # ligne 0 — le modèle OpenVINO ssdlite_mobilenet_v2 prédit des classes 1..91.
+  coco91Labelmap = pkgs.writeText "coco_91cl_bkgr.txt" (
+    let
+      lm = builtins.readFile "${inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.frigate}/share/frigate/labelmap.txt";
+      lines = builtins.filter (l: builtins.isString l && l != "") (builtins.split "\n" lm);
+      # labelmap embarqué est indexé ("0  person") ; on ne garde que le label
+      labels = map (l: let w = builtins.filter (x: builtins.isString x && x != "") (builtins.split "[ ]+" l); in builtins.concatStringsSep " " (builtins.tail w)) lines;
+    in
+    "__background__\n" + builtins.concatStringsSep "\n" labels + "\n"
+  );
   ovModel = pkgs.runCommand "frigate-openvino-model" { } ''
     mkdir -p $out
     cp ${pkgs.fetchurl {
@@ -58,6 +73,8 @@ in
   };
   services.frigate = {
     enable = true;
+    # frigate 0.18.x + ffmpeg 9 pris sur nixpkgs-unstable (stable 26.05 = 0.17.2 / ffmpeg 8)
+    package = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.frigate;
     hostname = "frigate.local";
     vaapiDriver = "iHD";
     # Les variables d'env des secrets ne sont pas dispo au build time :
@@ -99,7 +116,7 @@ in
       # openvino crash (os.path.isfile(None)) et plus aucune frame n'est lue.
       model = {
         path = "${ovModel}/ssdlite_mobilenet_v2.xml";
-        labelmap_path = "${config.services.frigate.package}/share/frigate/coco_91cl_bkgr.txt";
+        labelmap_path = "${coco91Labelmap}";
         width = 300;
         height = 300;
         input_tensor = "nhwc";
@@ -118,10 +135,23 @@ in
           mode = "motion";
         };
       };
+      ffmpeg = {
+        # ffmpeg-headless 9.x (unstable) — décodage VA-API iGPU
+        path = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.ffmpeg-headless;
+        # frigate 0.18 a supprimé le preset "preset-vaapi" ; chaîne VA-API
+        # explicite pour le décodage iGPU Intel, au niveau global (sinon la
+        # valeur par défaut "auto" déclenche un sondage MediaMTX :1984 qui
+        # échoue et logue un WARNING "Did not detect hwaccel" à chaque start).
+        # PAS de -hwaccel_output_format vaapi : sinon les frames restent en
+        # format "vaapi" et les filtres de frigate (fps/scale en software)
+        # plantent (ffmpeg crashe, "no frame has been received"). Sans
+        # output_format, ffmpeg fait la copie GPU->RAM automatiquement.
+        hwaccel_args = "-hwaccel_flags allow_profile_mismatch -hwaccel vaapi -hwaccel_device /dev/dri/renderD128";
+      };
       cameras = {
         tapo_azul = {
           ffmpeg = {
-            hwaccel_args = "preset-vaapi"; # décodage H.264/H.265 sur iGPU Intel via VA-API
+            # hwaccel_args défini au niveau global (bloc ffmpeg ci-dessus)
             inputs = [
               {
                 path = "rtsp://${cameraUser}:{FRIGATE_CAMERA_PASSWORD}@${cameraIp}/stream1";
@@ -161,6 +191,20 @@ in
   systemd.services.frigate.serviceConfig.EnvironmentFile = [
     config.age.secrets.frigate-camera.path
     config.age.secrets.frigate-mqtt.path
+  ];
+
+  # Nettoyage des segments SHM obsolètes AVANT le démarrage (préfixe "+" =
+  # exécuté en root). Après un crash / kill -9, frigate rouvre les segments
+  # /dev/shm existants tels quels (FileExistsError) ; si leur taille ne
+  # correspond plus à celle attendue (ex 320x320x3 d'un ancien modèle vs
+  # 300x300x3 actuel), SharedMemoryFrameManager.get() retourne None à chaque
+  # frame → "Failed to get frame ... from SHM" et detection_fps = 0.
+  systemd.services.frigate.serviceConfig.ExecStartPre = [
+    ("+${pkgs.writeShellScript "frigate-clean-stale-shm" ''
+      ${builtins.concatStringsSep "\n" (
+        map (c: "rm -f /dev/shm/${c} /dev/shm/out-${c} /dev/shm/${c}_frame*") cameraNames
+      )}
+    ''}")
   ];
 
   # Le module ajoute déjà "render" ; "video" donne accès aux devices vidéo

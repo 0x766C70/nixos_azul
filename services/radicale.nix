@@ -12,7 +12,7 @@
 # à re-chiffrer depuis maison :
 #   sur maison : agenix -d -i ~/.ssh/id_ed25519 <fichier secret users>
 #   sur azul :   (sortie) | agenix -e secrets/radicale-users.age
-{ config, pkgs, ... }:
+{ config, inputs, pkgs, ... }:
 let
   staging = "/var/lib/radicale-standby";
 
@@ -40,6 +40,8 @@ in
 {
   services.radicale = {
     enable = true;
+    # radicale 3.9.x pris sur nixpkgs-unstable (stable 26.05 = 3.7.4)
+    package = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.radicale;
     settings = {
       server = {
         # Bind 0.0.0.0 comme maison pour que le VPS atteigne azul via
