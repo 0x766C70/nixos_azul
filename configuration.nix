@@ -20,6 +20,7 @@
       ./system/firewall.nix
       ./system/frigate-backup.nix
       ./system/frigate-ntfy.nix
+      ./system/log-report.nix
       ./system/timers.nix
       ./system/pentest.nix
       ./system/radicale-sync.nix
