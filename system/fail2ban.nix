@@ -3,23 +3,12 @@
   services.fail2ban = {
     enable = true;
 
-    # Max login attempts before ban (global default)
     maxretry = 5;
-
-    # How long an IP stays banned (global default: 1 hour)
     bantime = "1h";
-
-    # nftables-multiport works with networking.nftables.enable = true
-    # (declared in system/firewall.nix)
     banaction = "nftables-multiport";
-
-    # Repeat offenders get exponentially longer bans
     bantime-increment.enable = true;
 
-    # Never ban our own networks: a typo on a password from a home or
-    # Tailscale client must not lock the household out. Local services
-    # also reach the host through the FDN tunnel v6 prefix (hairpin), so
-    # ignore it too.
+    # ── ignoreIP (réseaux de confiance) ──
     ignoreIP = [
       "127.0.0.0/8"
       "::1"
@@ -30,10 +19,8 @@
       "2001:910:131a:ffff::/64" # FDN tunnel v6 hairpin
     ];
 
+    # ── jails ──
     jails = {
-      # The only public TCP port on azul (see system/firewall.nix).
-      # HA (8123) and Frigate (80) are LAN/Tailscale-only, and the DNAT
-      # 8132 forwards to 192.168.101.20 which runs its own fail2ban.
       sshd = {
         settings = {
           enabled = true;

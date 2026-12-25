@@ -1,14 +1,7 @@
-# Alertes de détection Frigate -> ntfy (topic "frigate", user azul).
-#
-# Frigate 0.17 n'a plus de provider ntfy natif (seulement webpush/MQTT), donc
-# ce service poll l'API locale toutes les 20 s et poste chaque NOUVEL
-# événement sur https://ntfy.766c70.com/frigate. Léger : uniquement du JSON en
-# local, aucun transfert de média.
-#
-# Secret frigate-ntfy.age = JSON { url, topic, user, password } (topic frigate,
-# user azul avec droit d'écriture sur ce topic).
+# alertes détection frigate → ntfy (topic "frigate"), poll API locale toutes les 20 s
 { config, pkgs, ... }:
 {
+  # ── secret ntfy ──
   age.secrets.frigate-ntfy = {
     file = ../secrets/frigate-ntfy.age;
     owner = "frigate-ntfy";
@@ -16,6 +9,7 @@
     mode = "0400";
   };
 
+  # ── user frigate-ntfy ──
   users.users.frigate-ntfy = {
     isSystemUser = true;
     group = "frigate-ntfy";
@@ -38,7 +32,6 @@
       USER=$(jq -r .user "$SECRET")
       PASS=$(jq -r .password "$SECRET")
 
-      # Premier lancement : on initialise le curseur sans notifier l'historique
       if [ ! -f "$STATE/last" ]; then
         date +%s > "$STATE/last"
         echo "frigate-ntfy: init cursor to $(cat "$STATE/last"), no backlog sent"
@@ -93,7 +86,7 @@
     wantedBy = [ "timers.target" ];
     timerConfig = {
       OnBootSec = "30s";
-      OnUnitActiveSec = "20s"; # poll léger de l'API, latence max ~20 s
+      OnUnitActiveSec = "20s";
       AccuracySec = "2s";
     };
   };

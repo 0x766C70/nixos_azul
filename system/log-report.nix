@@ -1,12 +1,4 @@
-# Rapport hebdomadaire ANALYSÉ des logs d'azul, envoyé par mail (msmtp).
-#
-# Le script ne dump pas les logs : il fait des checks de santé, construit un
-# résumé avec verdict ([OK]/[WARN]/[ALERTE] par domaine), et n'inclut les
-# détails bruts que pour les domaines en anomalie. Le mail part de
-# monitoring@766c70.com vers vlp@fdn.fr.
-#
-# Timer lundi 08:00, Persistent = rattrape un run manqué après arrêt.
-# Service en root : journalctl complet + secret mail.age (0440 root:users).
+# rapport hebdo analysé des logs → mail (lundi 08:00, msmtp monitoring@766c70.com → vlp@fdn.fr)
 { pkgs, ... }:
 let
   recipient = "vlp@fdn.fr";

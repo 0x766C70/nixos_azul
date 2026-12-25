@@ -1,18 +1,4 @@
-# Sync horaire du snapshot vaultwarden de maison + hot-swap.
-#
-# maison pousse chaque nuit à 23:00 un snapshot crash-consistent
-# (sqlite3 .backup) dans /home/vlp/backup_maison/vaultwarden/. Ce timer,
-# toutes les heures :
-#   1. integrity-check le snapshot (python3, read-only)
-#   2. le recopie dans /var/lib/vaultwarden-standby (staging)
-#   3. si le hash du db change (nouveau snapshot de maison) :
-#        - vaultwarden INACTIF → restore direct dans /var/lib/vaultwarden
-#          (le prochain boot/start récupère ainsi les dernières données)
-#        - vaultwarden ACTIF  → hot-swap : stop, rsync, chown, start
-#          (fenêtre de quelques secondes = mode dégradé, annoncé par le VPS)
-#
-# ⚠️ Compromis accepté : en mode failover (azul sert vaultwarden), toute
-# écriture faite sur azul est écrasée au prochain snapshot de maison.
+# sync horaire du snapshot vaultwarden de maison (staging + hot-swap si hash changé)
 { pkgs, ... }:
 let
   src = "/home/vlp/backup_maison/vaultwarden";
@@ -35,10 +21,6 @@ let
         exit 0
       fi
 
-      # 1. Integrity check of the maison snapshot before staging it
-      # immutable=1 : le snapshot est un fichier statique copié depuis maison ;
-      # sans ça, sqlite tente de créer un -shm à côté (db en mode WAL) et échoue
-      # "unable to open database file" car ProtectHome=read-only monte /home en ro.
       python3 - "${src}/db.sqlite3" <<'PY'
       import sqlite3, sys
       c = sqlite3.connect(f"file:{sys.argv[1]}?mode=ro&immutable=1", uri=True)
@@ -48,7 +30,6 @@ let
           sys.exit(1)
       PY
 
-      # 2. Stage the snapshot
       mkdir -p "${staging}"
       rsync -a --delete "${src}/" "${staging}/"
       NEW_HASH="$(sha256sum "${staging}/db.sqlite3" | cut -d' ' -f1)"
@@ -60,7 +41,6 @@ let
         exit 0
       fi
 
-      # 3. Apply the new snapshot
       if systemctl is-active --quiet vaultwarden; then
         echo "vaultwarden-sync: vaultwarden active, hot-swapping data (stop → rsync → start)"
         systemctl stop vaultwarden
@@ -83,16 +63,10 @@ in
 {
   systemd.services.vaultwarden-sync = {
     description = "Stage + hot-swap the latest vaultwarden snapshot from maison";
-    # local-only (reads /home/vlp/backup_maison, writes /var/lib) : no network needed
     script = "${syncScript}/bin/vaultwarden-sync";
     serviceConfig = {
       Type = "oneshot";
-      # StateDirectory is created by systemd BEFORE the mount namespace is
-      # set up (required with ProtectSystem=strict + ReadWritePaths), and is
-      # automatically added to ReadWritePaths.
       StateDirectory = "vaultwarden-standby";
-      # live data dir (exists already, created by the vaultwarden module) ;
-      # the maison backup under /home is read-only
       ReadWritePaths = [ live ];
       NoNewPrivileges = true;
       PrivateTmp = true;

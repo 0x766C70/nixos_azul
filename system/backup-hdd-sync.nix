@@ -1,9 +1,4 @@
-# Backup quotidien de /home/vlp/backup_maison vers le disque externe LUKS
-# monté sur /home/vlp/backup_hdd (voir system/backup-hdd.nix).
-#
-# Le script ne fait RIEN si le disque n'est pas monté (pas branché, pas
-# déverrouillé) : aucun échec, aucun mail d'erreur — juste un log.
-# Exécution : tous les jours à 06:00.
+# backup quotidien backup_maison → disque LUKS /home/vlp/backup_hdd (06:00)
 { pkgs, ... }:
 let
   src = "/home/vlp/backup_maison";
@@ -21,8 +16,6 @@ let
 
       MP="/home/vlp/backup_hdd"
 
-      # Ne copier que si le point de montage est porté par le disque LUKS
-      # (findmnt -S <source> -T <target> ; -S et -T seuls, pas de positional)
       if ! findmnt -rn -S /dev/mapper/backup_hdd -T "$MP" >/dev/null 2>&1; then
         echo "backup-hdd-sync: $MP not mounted from /dev/mapper/backup_hdd, skipping (disk absent?)" >&2
         exit 0
@@ -40,7 +33,6 @@ in
     script = "${syncScript}/bin/backup-hdd-sync";
     serviceConfig = {
       Type = "oneshot";
-      # Lecture de /home/vlp/backup_maison, écriture sur le disque monté
       ProtectSystem = "strict";
       ProtectHome = "read-only";
       ReadWritePaths = [ "/home/vlp/backup_hdd" ];
@@ -54,7 +46,7 @@ in
     timerConfig = {
       OnCalendar = "*-*-* 06:00:00";
       RandomizedDelaySec = "15m";
-      Persistent = true; # rattrape le run manqué si le PC était éteint à 6h
+      Persistent = true;
     };
   };
 }

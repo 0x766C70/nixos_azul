@@ -1,16 +1,4 @@
-# Sync horaire du backup radicale de maison + hot-swap sur azul.
-#
-# maison pousse son backup radicale (collections/) dans
-# /home/vlp/backup_maison/radicale/. Ce timer, toutes les heures :
-#   1. stage le backup dans /var/lib/radicale-standby (hors .Radicale.lock)
-#   2. calcule un hash du contenu (fichiers + tailles + mtimes)
-#   3. si le hash change (nouveau backup de maison) :
-#        - radicale INACTIF → restore direct dans /var/lib/radicale/collections
-#        - radicale ACTIF  → hot-swap : stop → rsync → start
-#          (quelques secondes de downtime = mode dégradé, annoncé par le VPS)
-#
-# ⚠️ Comme pour vaultwarden : en mode failover, les modifications faites
-# sur azul (CalDAV/CardDAV) sont écrasées au prochain backup de maison.
+# sync horaire du backup radicale de maison (staging + hot-swap si hash changé)
 { pkgs, ... }:
 let
   src = "/home/vlp/backup_maison/radicale";
@@ -35,7 +23,6 @@ let
         exit 0
       fi
 
-      # 1. Stage the backup
       mkdir -p "${staging}"
       rsync -a --delete --exclude='.Radicale.lock' "${src}/" "${staging}/"
       NEW_HASH="$(find "${staging}/collections" -type f ! -name '.Radicale.lock' -printf '%P %s %T@\n' | sort | sha256sum | cut -d' ' -f1)"
@@ -47,7 +34,6 @@ let
         exit 0
       fi
 
-      # 2. Apply
       if systemctl is-active --quiet radicale; then
         echo "radicale-sync: radicale active, hot-swapping data (stop → rsync → start)"
         systemctl stop radicale
@@ -69,16 +55,13 @@ let
   };
 in
 {
-  # /var/lib/radicale/collections must exist BEFORE any service tries to
-  # mount-namespace it (ProtectSystem=strict + ReadWritePaths fails with
-  # 226/NAMESPACE otherwise). Created at activation time.
+  # ── /var/lib/radicale/collections (créé à l'activation) ──
   systemd.tmpfiles.rules = [
     "d /var/lib/radicale/collections 0750 radicale radicale -"
   ];
 
   systemd.services.radicale-sync = {
     description = "Stage + hot-swap the latest radicale backup from maison";
-    # local-only (reads /home/vlp/backup_maison, writes /var/lib) : no network needed
     script = "${syncScript}/bin/radicale-sync";
     serviceConfig = {
       Type = "oneshot";

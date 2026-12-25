@@ -1,13 +1,11 @@
-# Edit this configuration file to define what should be installed on
-# your system.  Help is available in the configuration.nix(5) man page
-# and in the NixOS manual (accessible by running ‘nixos-help’).
+# configuration.nix — hôte azul
 
 { config, pkgs, ... }:
 
 {
+  # ── imports ──
   imports =
     [
-      # Include the results of the hardware scan.
       ./hardware-configuration.nix
       ./services/msmtp.nix
       ./services/ha.nix
@@ -27,20 +25,17 @@
       ./system/vaultwarden-sync.nix
     ];
 
-  # Bootloader.
+  # ── boot ──
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 
+  # ── réseau ──
   networking = {
     hostName = "azul";
     networkmanager.enable = true;
-    # Global DNS lives in systemd-resolved (see services.resolved below) ;
-    # networking.nameservers must stay empty or it would be written in clear
-    # into /etc/resolv.conf.
     nameservers = [ ];
 
     interfaces = {
-      # enp1s0 = interface réelle de azul (voir `ip addr`) ; IP réservée sur le LAN
       enp1s0.ipv4.addresses = [{
         address = "192.168.2.17";
         prefixLength = 24;
@@ -57,12 +52,10 @@
     externalInterface = "tun0";
   };
 
+  # ── incus ──
   virtualisation.incus.enable = true;
-  # networking.nftables.enable est déclaré dans system/firewall.nix
 
-  # DNS over TLS: FDN resolvers first (ns0/ns1.fdn.fr), Cloudflare as
-  # fallback. The "IP#hostname" syntax enables TLS certificate verification
-  # (SNI + hostname check) on port 853.
+  # ── DNS over TLS (FDN, fallback Cloudflare) ──
   services.resolved = {
     enable = true;
     settings.Resolve = {
@@ -77,13 +70,12 @@
         "1.0.0.1#cloudflare-dns.com"
       ];
       DNSOverTLS = "yes";
-      # FDN and Cloudflare both do DNSSEC, but allow downgrade so a
-      # non-DNSSEC path (e.g. Tailscale MagicDNS for *.ts.net) still resolves.
       DNSSEC = "allow-downgrade";
       Cache = "yes";
     };
   };
 
+  # ── locale / heure ──
   time.timeZone = "Europe/Paris";
 
   i18n.defaultLocale = "en_US.UTF-8";
@@ -100,7 +92,7 @@
     LC_TIME = "fr_FR.UTF-8";
   };
 
-  # Configure keymap in X11
+  # ── clavier ──
   services.xserver.xkb = {
     layout = "us";
     variant = "intl";
@@ -108,6 +100,7 @@
 
   console.keyMap = "us-acentos";
 
+  # ── users ──
   users.users.vlp = {
     isNormalUser = true;
     description = "vlp";
@@ -116,27 +109,25 @@
     openssh.authorizedKeys.keys = [ "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMlXpy4JAK6MQ6JOz/nGRblIYU6CO1PapIgL0SsFRk1C cardno:<REDACTED>" "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPLkYoFiIkOdrM5xyeBPXTm7rctXY6OIfj72HV0M9B3v vlp@laptop" "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMeZmfJWJaN1lgBWOvD2l/pOQLpNvTflIotJnGeyND+d vlp@maison" "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM3c7kTk1xKn4Lael3hUhPddUOeCc7e4iYBA6k32BHvQ vlp@gateway-azul" "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKZkKbJKyVDNdbwNiVC9mb87ACxWJrm5ZxLjysdiLVEo vlp@vlaptop" "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAID8tl4ACfbuY+gY33fBKAu/V9UbXZVXIYSdHDNRLOjQv (none)" "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBPQ5fvwLItahdBiHWbQOm7J97PzlZ5QweNk3/m0Weu+ root@maison" ];
   };
 
+  # ── agenix ──
   age.identityPaths = [ "/root/.ssh/id_ed25519" ];
 
   nixpkgs.config.allowUnfree = true;
 
+  # ── nix ──
   nix.settings = {
     experimental-features = [ "nix-command" "flakes" ];
-    # Optimise le store à chaque build (hardlinks) — utile sur un serveur
-    # qui rebuild souvent
     auto-optimise-store = true;
-    # Moins de bruit dans les logs de rebuild (le tree git est souvent dirty)
     warn-dirty = false;
   };
 
-  # GC automatique du store : NixOS ne l'active pas par défaut. Sans ça, chaque
-  # `fr` empile des générations et le disque finit par remplir.
   nix.gc = {
     automatic = true;
     dates = "weekly";
     options = "--delete-older-than 30d";
   };
 
+  # ── packages système ──
   environment.systemPackages = with pkgs; [
     vim
     cryptsetup
@@ -163,25 +154,24 @@
     uv
   ];
 
+  # ── sshd ──
   services.openssh = {
     enable = true;
     ports = [ 1337 ];
     settings = {
       PasswordAuthentication = false;
-      # Pas d'auth interactive PAM non plus (fail2ban couvre le port 1337)
       KbdInteractiveAuthentication = false;
-      # Seul vlp a des clés autorisées ; aucun besoin de login root en SSH
-      # (agenix lit /root/.ssh/id_ed25519 en local, pas via SSH)
       PermitRootLogin = "no";
     };
   };
 
+  # ── bluetooth ──
   hardware.bluetooth = {
     enable = true;
     powerOnBoot = false;
   };
 
-  # Intel UHD 16EU iGPU: VA-API decoding + OpenVINO inference for Frigate
+  # ── GPU Intel (VA-API / OpenVINO) ──
   hardware.graphics = {
     enable = true;
     extraPackages = with pkgs; [
@@ -191,12 +181,12 @@
     ];
   };
 
+  # ── tailscale ──
   services.tailscale = {
     enable = true;
     useRoutingFeatures = "client";
   };
 
-
-  system.stateVersion = "25.05"; # Did you read the comment?
+  system.stateVersion = "25.05";
 
 }
