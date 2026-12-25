@@ -36,9 +36,12 @@ let
       fi
 
       # 1. Integrity check of the maison snapshot before staging it
+      # immutable=1 : le snapshot est un fichier statique copié depuis maison ;
+      # sans ça, sqlite tente de créer un -shm à côté (db en mode WAL) et échoue
+      # "unable to open database file" car ProtectHome=read-only monte /home en ro.
       python3 - "${src}/db.sqlite3" <<'PY'
       import sqlite3, sys
-      c = sqlite3.connect(f"file:{sys.argv[1]}?mode=ro", uri=True)
+      c = sqlite3.connect(f"file:{sys.argv[1]}?mode=ro&immutable=1", uri=True)
       r = c.execute("PRAGMA integrity_check").fetchone()[0]
       if r != "ok":
           print(f"vaultwarden-sync: integrity_check FAILED: {r}", file=sys.stderr)

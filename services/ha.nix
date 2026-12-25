@@ -1,10 +1,20 @@
 { config
+, inputs
 , pkgs
 , ...
 }:
+let
+  # nixpkgs-unstable pour HA : stable 26.05 = 2026.5.4, unstable = 2026.11.3
+  unstable = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+in
 {
   services.home-assistant = {
     enable = true;
+    # doInstallCheck = false comme le default du module 26.05 (les tests HA
+    # échouent dans le sandbox nix)
+    package = unstable.home-assistant.overrideAttrs (old: {
+      doInstallCheck = false;
+    });
     # Pas d'override psycopg2 : pas de base PostgreSQL configurée, le recorder
     # par défaut (SQLite) suffit.
     extraComponents = [
@@ -25,7 +35,9 @@
       "smartthings"
       "ntfy"
     ];
-    customComponents = with pkgs.home-assistant-custom-components; [
+    # Custom components pris sur le même nixpkgs-unstable que HA (la version
+    # du composant frigate doit matcher la version de HA)
+    customComponents = with unstable.home-assistant-custom-components; [
       frigate
     ];
     config = {

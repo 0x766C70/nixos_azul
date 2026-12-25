@@ -119,7 +119,22 @@
 
   nixpkgs.config.allowUnfree = true;
 
-  nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  nix.settings = {
+    experimental-features = [ "nix-command" "flakes" ];
+    # Optimise le store à chaque build (hardlinks) — utile sur un serveur
+    # qui rebuild souvent
+    auto-optimise-store = true;
+    # Moins de bruit dans les logs de rebuild (le tree git est souvent dirty)
+    warn-dirty = false;
+  };
+
+  # GC automatique du store : NixOS ne l'active pas par défaut. Sans ça, chaque
+  # `fr` empile des générations et le disque finit par remplir.
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 30d";
+  };
 
   environment.systemPackages = with pkgs; [
     vim
@@ -152,6 +167,11 @@
     ports = [ 1337 ];
     settings = {
       PasswordAuthentication = false;
+      # Pas d'auth interactive PAM non plus (fail2ban couvre le port 1337)
+      KbdInteractiveAuthentication = false;
+      # Seul vlp a des clés autorisées ; aucun besoin de login root en SSH
+      # (agenix lit /root/.ssh/id_ed25519 en local, pas via SSH)
+      PermitRootLogin = "no";
     };
   };
 
