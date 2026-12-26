@@ -105,7 +105,7 @@ in
     wantedBy = [ "multi-user.target" ];
     serviceConfig = {
       Type = "oneshot";
-      ExecStart = diskTempScript;
+      ExecStart = "${diskTempScript}/bin/disk-temp-textfile";
     };
   };
 
