@@ -21,6 +21,7 @@
       ./system/log-report.nix
       ./system/timers.nix
       ./system/pentest.nix
+      ./system/prom.nix
       ./system/radicale-sync.nix
       ./system/vaultwarden-sync.nix
     ];

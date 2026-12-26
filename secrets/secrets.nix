@@ -16,6 +16,7 @@ in
   "frigate-ntfy.age".publicKeys = [ user1 user2 ];
   "frigate-mqtt.age".publicKeys = [ user1 user2 ];
   "frigate-ha.age".publicKeys = [ user1 user2 ];
+  "prom.age".publicKeys = [ user1 user2 ];
 
 }
 

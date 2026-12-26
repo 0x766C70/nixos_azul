@@ -1,0 +1,47 @@
+# metrics → Grafana Cloud (mêmes credentials que maison, job renommé azul_node)
+{ config
+, pkgs
+, ...
+}:
+{
+  # ── secret remote_write ──
+  age.secrets.prom = {
+    file = ../secrets/prom.age;
+    owner = "prometheus";
+    group = "prometheus";
+  };
+
+  # ── node_exporter ──
+  services.prometheus.exporters.node = {
+    enable = true;
+    listenAddress = "127.0.0.1";
+    port = 9000;
+    enabledCollectors = [ "systemd" ];
+    extraFlags = [ "--collector.ethtool" "--collector.softirqs" "--collector.tcpstat" "--collector.wifi" ];
+  };
+
+  # ── prometheus (scrape local + remote_write Grafana) ──
+  services.prometheus = {
+    enable = true;
+    listenAddress = "127.0.0.1";
+    globalConfig.scrape_interval = "10s";
+    checkConfig = "syntax-only";
+    scrapeConfigs = [
+      {
+        job_name = "azul_node";
+        static_configs = [{
+          targets = [ "localhost:${toString config.services.prometheus.exporters.node.port}" ];
+        }];
+      }
+    ];
+    remoteWrite = [
+      {
+        url = "https://prometheus-prod-01-eu-west-0.grafana.net/api/prom/push";
+        basic_auth = {
+          username = "737153";
+          password_file = config.age.secrets.prom.path;
+        };
+      }
+    ];
+  };
+}
